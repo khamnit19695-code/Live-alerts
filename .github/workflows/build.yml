@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -19,44 +20,20 @@ jobs:
       - name: Extract ZIP
         run: unzip -q USBPowerLiveAlerts.zip -d source
 
-      - name: Fix Java Kotlin compatibility
-        run: |
-          cat > source/USBPowerLiveAlerts/app/build.gradle <<'EOF'
-          plugins {
-              id 'com.android.application'
-              id 'org.jetbrains.kotlin.android'
-          }
-          android {
-              namespace 'com.example.usbpowerlivealerts'
-              compileSdk 35
-              defaultConfig {
-                  applicationId 'com.example.usbpowerlivealerts'
-                  minSdk 26
-                  targetSdk 35
-                  versionCode 1
-                  versionName '1.0'
-              }
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-              kotlinOptions {
-                  jvmTarget = '17'
-              }
-          }
-          EOF
-
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Setup Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.11.1'
+
+      - name: Check Gradle
+        run: gradle --version
 
       - name: Build APK
-        run: |
-          cd source/USBPowerLiveAlerts
-          gradle assembleDebug
+        working-directory: source/USBPowerLiveAlerts
+        run: gradle assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
-          name: USBPowerLiveAlerts-debug
+          name: USBPowerLiveAlerts-APK
           path: source/USBPowerLiveAlerts/app/build/outputs/apk/debug/app-debug.apk
           
