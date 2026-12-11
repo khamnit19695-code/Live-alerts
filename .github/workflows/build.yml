@@ -1,5 +1,4 @@
 name: Build USB Power Live Alerts
-
 on:
   workflow_dispatch:
   push:
